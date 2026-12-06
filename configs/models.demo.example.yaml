@@ -5,7 +5,7 @@ models:
     enabled: false
     trusted: false
     schema_version: behaviour.v1
-    artifact_path: model_artifacts/behaviour-colab-v1
+    artifact_path: model_artifacts/behaviour-cic-unsw-candidate-v2
     calibrator_path: null
     thresholds_path: null
   dns:

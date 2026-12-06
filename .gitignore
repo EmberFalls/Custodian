@@ -41,6 +41,7 @@ Desktop.ini
 .env
 .env.*
 !.env.example
+!.env.pilot.example
 configs/*.local.yaml
 *.log
 *.db
@@ -101,6 +102,8 @@ frontend/.eslintcache
 # inference. Experimental artifacts remain local.
 !model_artifacts/behaviour-colab-v1/
 !model_artifacts/behaviour-colab-v1/**
+!model_artifacts/behaviour-cic-unsw-candidate-v2/
+!model_artifacts/behaviour-cic-unsw-candidate-v2/**
 !model_artifacts/dns-tunnelling-colab-v1/
 !model_artifacts/dns-tunnelling-colab-v1/**
 !model_artifacts/dns-dga-drift26dsn-hgb-v1/

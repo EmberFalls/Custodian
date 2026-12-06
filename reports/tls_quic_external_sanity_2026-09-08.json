@@ -1,0 +1,80 @@
+{
+  "evaluation": "custodian.lightweight_tls_quic_external_sanity.v1",
+  "evaluated_at": "2026-09-08",
+  "repository_commit": "0350519810f41212b5e9a381b66580bef88d7a6b",
+  "source": {
+    "dataset": "USTC-TFC2016",
+    "repository": "https://github.com/yungshenglu/USTC-TFC2016",
+    "revision": "4bc9683b996f582c3843815b68da8e4dce9c7e1e",
+    "capture_label_rule": "Benign folder => BENIGN_ENCRYPTED; Malware folder => MALICIOUS_ENCRYPTED_SESSION",
+    "selected_files": [
+      {"folder": "Benign", "name": "Facetime.pcap", "bytes": 2519073, "sha256": "b142bd39de652584521c1e5c0fa6d35630b69b27692e187b2b2aa14426bc699e"},
+      {"folder": "Benign", "name": "Skype.pcap", "bytes": 4433982, "sha256": "30890a6c74f748d224b5fd1504bebc4e4103e5848d2fcb2acd4dc08ca3c2f761"},
+      {"folder": "Benign", "name": "BitTorrent.pcap", "bytes": 7686388, "sha256": "f4c4c59d460c6748110e6a0288c84a1362d7a3fa8a34b7a5cbe423de9e903deb"},
+      {"folder": "Malware", "name": "Tinba.pcap", "bytes": 2680243, "sha256": "fd893402b392188a4c2a79055776e03def1b7f3ac528397464b93fa848bf9670"},
+      {"folder": "Malware", "name": "Zeus.pcap", "bytes": 14094482, "sha256": "d38e6cd7e9e063afe5696fd6a605350b57cc430ac21b32acbec7af70ec45d414"},
+      {"folder": "Malware", "name": "Miuref.pcap", "bytes": 17196739, "sha256": "ec2476c9fb34a202b11d1138286143ad2cd7055fbc9401baf150b3d513c3d0ae"}
+    ],
+    "reconstructed_flow_counts": [
+      {"source_label": "Benign", "source_file": "Benign_BitTorrent.pcap", "flows": 7517},
+      {"source_label": "Benign", "source_file": "Benign_Facetime.pcap", "flows": 6000},
+      {"source_label": "Benign", "source_file": "Benign_Skype.pcap", "flows": 6321},
+      {"source_label": "Malware", "source_file": "Malware_Miuref.pcap", "flows": 13478},
+      {"source_label": "Malware", "source_file": "Malware_Tinba.pcap", "flows": 8503},
+      {"source_label": "Malware", "source_file": "Malware_Zeus.pcap", "flows": 10970}
+    ],
+    "sampled_rows": {"BENIGN_ENCRYPTED": 10000, "MALICIOUS_ENCRYPTED_SESSION": 10000}
+  },
+  "deployed_runtime_policy": {"strategy": "argmax"},
+  "deployed_runtime_metrics": {
+    "rows": 20000,
+    "negative_rows": 10000,
+    "positive_rows": 10000,
+    "accuracy": 0.7212,
+    "balanced_accuracy": 0.7212,
+    "precision": 0.709628506444276,
+    "recall": 0.7488,
+    "f1": 0.7286882055274426,
+    "false_positive_rate": 0.3064,
+    "false_negative_rate": 0.2512,
+    "specificity": 0.6936,
+    "matthews_correlation": 0.4430755494602756,
+    "average_precision": 0.5586439537518222,
+    "roc_auc": 0.57637642,
+    "confusion_matrix": [[6936, 3064], [2512, 7488]]
+  },
+  "training_selected_threshold": 0.5676423194264345,
+  "training_threshold_metrics": {
+    "rows": 20000,
+    "negative_rows": 10000,
+    "positive_rows": 10000,
+    "accuracy": 0.7212,
+    "balanced_accuracy": 0.7212,
+    "precision": 0.709628506444276,
+    "recall": 0.7488,
+    "f1": 0.7286882055274426,
+    "false_positive_rate": 0.3064,
+    "false_negative_rate": 0.2512,
+    "specificity": 0.6936,
+    "matthews_correlation": 0.4430755494602756,
+    "average_precision": 0.5586439537518222,
+    "roc_auc": 0.57637642,
+    "confusion_matrix": [[6936, 3064], [2512, 7488]]
+  },
+  "safety": {
+    "hosted_colab": true,
+    "google_drive_mounted": false,
+    "passive_file_parsing_only": true,
+    "network_interface_opened": false,
+    "traffic_replay_performed": false,
+    "payload_execution_performed": false,
+    "data_downloaded_to_local_laptop": false
+  },
+  "limitations": [
+    "This is a lightweight cross-dataset stress test, not production certification.",
+    "USTC-TFC2016 labels are capture-level benign/malware categories, not independently verified per-flow DoH or TLS threat labels.",
+    "The model was trained specifically on DoH tunnelling; this test intentionally measures broader cross-domain transfer.",
+    "Only flow metadata reproducible by the Custodian runtime was used; payload bytes were never inspected or executed.",
+    "Packet-capture direction and size semantics may differ from the original DoHBrw flow exporter."
+  ]
+}

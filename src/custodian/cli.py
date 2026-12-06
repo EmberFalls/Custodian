@@ -31,7 +31,7 @@ def _parser() -> argparse.ArgumentParser:
     api.add_argument("--port", type=int, default=8000)
     replay = subcommands.add_parser("replay", help="read an authorized local capture")
     replay.add_argument("--pcap", type=Path, required=True)
-    replay.add_argument("--mode", choices=[mode.value for mode in ReplayMode], default="fast")
+    replay.add_argument("--mode", choices=[mode.value for mode in ReplayMode], default="paced")
     replay.add_argument("--speed", type=float, default=1.0)
     subcommands.add_parser("safety-status", help="show enforced phase gates")
     demo_check = subcommands.add_parser(

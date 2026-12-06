@@ -35,7 +35,7 @@ from custodian.ingestion import adapter_statuses
 from custodian.ingestion.validation import CaptureValidator
 from custodian.runtime.engine import CustodianEngine
 from custodian.runtime.events import EventHub
-from custodian.storage import SQLiteRepository
+from custodian.storage import PostgreSQLRepository, RedisLiveState, Repository, SQLiteRepository
 
 API_DESCRIPTION = """
 Local, passive-only API for authorized capture-file analysis. Custodian reads packets from
@@ -85,12 +85,15 @@ class ReplaySession:
         self,
         engine: CustodianEngine,
         config: ConfigBundle,
-        repository: SQLiteRepository | None = None,
+        repository: Repository | None = None,
         event_hub: EventHub | None = None,
+        live_state: RedisLiveState | None = None,
     ) -> None:
         self.engine, self.config = engine, config
         self.repository = repository
         self.event_hub = event_hub or EventHub()
+        self.live_state = live_state
+        self.live_state_error: str | None = None
         self.capture_root = config.replay.capture_root.resolve()
         self.validator = CaptureValidator(
             self.capture_root, max_size_bytes=config.replay.max_capture_size_bytes
@@ -112,6 +115,15 @@ class ReplaySession:
             self.repository.record_event(
                 event.event_id, event.event_type, event.model_dump(mode="json")
             )
+        if self.live_state:
+            try:
+                self.live_state.publish_event(event.model_dump(mode="json"))
+                self.live_state.set_snapshot("replay_status", self.status())
+            except Exception as exc:
+                # Redis is a non-durable acceleration layer. A cache outage must
+                # never stop passive analysis or weaken the SQLite/PostgreSQL path.
+                self.live_state_error = str(exc)
+                self.live_state = None
 
     def validate(self, capture: str):
         with self._lock:
@@ -378,12 +390,17 @@ class ReplaySession:
 
 def create_app(config: ConfigBundle) -> FastAPI:
     engine = CustodianEngine(config)
-    repository = None
+    repository: Repository | None = None
     storage_error = None
+    live_state: RedisLiveState | None = None
+    redis_error: str | None = None
     recovery_warnings: list[str] = []
     if config.storage.enabled:
         try:
-            repository = SQLiteRepository(config.storage.database_path)
+            if config.storage.backend == "postgresql":
+                repository = PostgreSQLRepository(str(config.storage.postgres_dsn))
+            else:
+                repository = SQLiteRepository(config.storage.database_path)
             repository.initialize()
             seed_demo_users_if_needed(repository)
             repository.apply_retention(
@@ -393,8 +410,26 @@ def create_app(config: ConfigBundle) -> FastAPI:
         except Exception as exc:
             storage_error = str(exc)
             repository = None
+    if config.redis.enabled:
+        try:
+            live_state = RedisLiveState(
+                config.redis.url,
+                namespace=config.redis.namespace,
+                ttl_seconds=config.redis.ttl_seconds,
+            )
+            live_state.initialize()
+        except Exception as exc:
+            redis_error = str(exc)
+            live_state = None
     event_hub = EventHub(max_events=min(config.defaults.max_temporal_events, 5000))
-    session = ReplaySession(engine, config, repository, event_hub)
+    session = ReplaySession(engine, config, repository, event_hub, live_state)
+    if live_state:
+        try:
+            live_state.set_snapshot("replay_status", session.status())
+        except Exception as exc:
+            redis_error = str(exc)
+            session.live_state = None
+            session.live_state_error = redis_error
     if repository:
         for payload in reversed(repository.list_alerts(limit=min(config.defaults.max_alerts, 500))):
             try:
@@ -421,7 +456,7 @@ def create_app(config: ConfigBundle) -> FastAPI:
         TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
     )
     app.state.engine, app.state.session = engine, session
-    app.state.repository, app.state.event_hub = repository, event_hub
+    app.state.repository, app.state.event_hub, app.state.live_state = repository, event_hub, live_state
 
     @app.middleware("http")
     async def correlation_id(request: Request, call_next):
@@ -572,9 +607,12 @@ def create_app(config: ConfigBundle) -> FastAPI:
             for item in model_status
         }
         database_ready = repository is not None and not recovery_warnings
+        cache_ready = not config.redis.enabled or (
+            session.live_state is not None and session.live_state_error is None
+        )
         return {
             "status": "ready"
-            if database_ready and all(item["enabled"] for item in model_status)
+            if database_ready and cache_ready and all(item["enabled"] for item in model_status)
             else "degraded",
             "passive_only": True,
             "outbound_traffic_path": False,
@@ -592,6 +630,18 @@ def create_app(config: ConfigBundle) -> FastAPI:
                     else None
                     if repository
                     else storage_error or "Persistence is disabled",
+                },
+                "redis_live_state": {
+                    "status": "ready"
+                    if session.live_state is not None
+                    else "degraded"
+                    if config.redis.enabled
+                    else "unavailable",
+                    "reason": None
+                    if session.live_state is not None
+                    else session.live_state_error or redis_error
+                    if config.redis.enabled
+                    else "Redis is disabled for the local demo",
                 },
                 "models": model_components,
                 "inputs": {
@@ -791,7 +841,7 @@ def create_app(config: ConfigBundle) -> FastAPI:
                 for item in detectors()
             ]
             path = ExportService(
-                repository, config.storage.database_path.parent / "reports"
+                repository, config.storage.report_root
             ).export_alerts(
                 request.format,
                 metadata={

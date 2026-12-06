@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from custodian.config import DefaultSettings, load_config_bundle
+from custodian.config import DefaultSettings, RedisSettings, StorageSettings, load_config_bundle
 from custodian.core.enums import FeatureFamily, ReplayMode
 
 
@@ -25,6 +25,8 @@ def test_repository_config_bundle_loads() -> None:
     assert not bundle.models.models[FeatureFamily.TLS_QUIC].enabled
     assert bundle.storage.enabled
     assert bundle.storage.database_path.name == "custodian.sqlite3"
+    assert bundle.storage.backend == "sqlite"
+    assert not bundle.redis.enabled
 
 
 def test_local_models_config_can_be_selected_explicitly(tmp_path, monkeypatch) -> None:
@@ -47,3 +49,13 @@ def test_temporal_windows_must_be_sorted_and_unique() -> None:
             flow_idle_timeout_seconds=60,
             temporal_windows_seconds=(60, 10, 60),
         )
+
+
+def test_controlled_pilot_data_services_reject_non_loopback_endpoints() -> None:
+    with pytest.raises(ValidationError, match="loopback-only DSN"):
+        StorageSettings(
+            backend="postgresql",
+            postgres_dsn="postgresql://pilot:secret@192.168.1.20/custodian",
+        )
+    with pytest.raises(ValidationError, match="loopback-only URL"):
+        RedisSettings(enabled=True, url="redis://192.168.1.20:6379/0")

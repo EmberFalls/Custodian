@@ -625,6 +625,13 @@ tbody tr:focus-visible { outline: 2px solid var(--accent-purple); }
   padding: 16px; border-radius: 12px;
   background: var(--surface-1); border: 1px solid var(--border-card);
 }
+.host-chart-lane { position: relative; overflow: hidden; }
+.host-chart-lane::before {
+  content: ''; position: absolute; inset: 0 auto 0 0; width: 3px;
+  background: var(--accent-teal); opacity: .8;
+}
+.host-chart-lane--fanout::before { background: var(--accent-orange); }
+.host-chart-lane--bytes::before { background: var(--accent-purple); }
 .host-chart-grid span { color: var(--text-secondary); font-size: .76rem; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
 .host-chart-grid .sparkline { height: 86px; }
 .host-alert-markers { display: grid; gap: 8px; padding: 0; list-style: none; margin-top: 12px; }
@@ -894,6 +901,19 @@ tbody tr:focus-visible { outline: 2px solid var(--accent-purple); }
 .dash-perf-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 20px; }
 .dash-resource-panel h2 { margin: 6px 0 16px; }
 .dash-resource-grid { display: grid; gap: 0; }
+.dash-performance-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.dash-performance-trend { min-height: 190px; }
+.dash-performance-trend__value { display: block; margin-top: 8px; color: var(--text-primary); font: 700 1.65rem/1.1 'JetBrains Mono', monospace; letter-spacing: -.05em; }
+.dash-performance-trend .sparkline { height: 64px; margin: 18px 0 8px; }
+.dash-performance-trend p { margin: 0; color: var(--text-muted); font-size: .72rem; line-height: 1.45; }
+.dash-latency-breakdown { min-height: 100%; }
+.latency-rows { display: grid; gap: 0; margin: 16px 0 0; }
+.latency-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--border-subtle); }
+.latency-rows dt { color: var(--text-secondary); font-size: .84rem; }
+.latency-rows dd { margin: 0; color: var(--text-primary); font: 600 .84rem 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.latency-rows__total { margin-top: 5px; border-bottom: 0 !important; }
+.latency-rows__total dt, .latency-rows__total dd { color: var(--accent-purple); font-weight: 700; }
+@media (max-width: 1000px) { .dash-performance-charts { grid-template-columns: 1fr; } .dash-perf-grid { grid-template-columns: 1fr; } }
 
 /* ── First-run onboarding ── */
 .dash-onboarding {

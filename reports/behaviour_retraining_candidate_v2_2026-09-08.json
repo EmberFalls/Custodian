@@ -1,0 +1,99 @@
+{
+  "candidate": "behaviour-cic-unsw-candidate-v2",
+  "date": "2026-09-08",
+  "status": "OPERATOR_APPROVED_LOCAL_MVP_DEMO_REQUIRES_INDEPENDENT_EVALUATION",
+  "active_configuration_changed": true,
+  "active_artifact_changed": false,
+  "training_environment": "ephemeral hosted Google Colab runtime",
+  "dataset": {
+    "name": "CIC-UNSW-NB15",
+    "official_page": "https://www.unb.ca/cic/datasets/cic-unsw-nb15.html",
+    "mirror": "https://huggingface.co/datasets/bencorn/CIC-UNSW-NB15",
+    "mirror_revision": "8b5e371bf1cfb32683a958f62acacc6be19b5c58",
+    "local_dataset_downloaded": false
+  },
+  "label_mapping": {
+    "Benign": "BENIGN",
+    "DoS": "DDOS",
+    "Reconnaissance": "RECON",
+    "Backdoor": "BOT_OR_C2_LIKE"
+  },
+  "prepared_class_counts": {
+    "BENIGN": 30000,
+    "DDOS": 4390,
+    "RECON": 12009,
+    "BOT_OR_C2_LIKE": 452
+  },
+  "split": {
+    "strategy": "class-stratified disjoint Flow ID groups",
+    "seed": 20260908,
+    "train_rows": 32792,
+    "validation_rows": 4697,
+    "calibration_rows": 4679,
+    "test_rows": 4683,
+    "group_overlap": false
+  },
+  "estimator": {
+    "type": "XGBClassifier",
+    "n_estimators": 450,
+    "max_depth": 5,
+    "learning_rate": 0.05,
+    "subsample": 0.85,
+    "colsample_bytree": 0.9,
+    "min_child_weight": 2,
+    "reg_lambda": 3.0,
+    "reg_alpha": 0.1,
+    "training_seconds": 11.176741350000157
+  },
+  "calibrated_grouped_test": {
+    "accuracy": 0.9175742045697203,
+    "balanced_accuracy": 0.8306238748275281,
+    "macro_precision": 0.7330093898134045,
+    "macro_recall": 0.8306238748275281,
+    "macro_f1": 0.7279746095490566,
+    "per_class": {
+      "BENIGN": {
+        "precision": 0.9848331648129424,
+        "recall": 0.9746497665110073,
+        "false_positive_rate": 0.026706231454005934
+      },
+      "DDOS": {
+        "precision": 0.9019607843137255,
+        "recall": 0.7318181818181818,
+        "false_positive_rate": 0.00824888050907377
+      },
+      "RECON": {
+        "precision": 0.8931698774080561,
+        "recall": 0.848585690515807,
+        "false_positive_rate": 0.03504740017236426
+      },
+      "BOT_OR_C2_LIKE": {
+        "precision": 0.15207373271889402,
+        "recall": 0.7674418604651163,
+        "false_positive_rate": 0.039655172413793106
+      }
+    }
+  },
+  "raw_grouped_test": {
+    "accuracy": 0.931454196028187,
+    "balanced_accuracy": 0.8499206623625923,
+    "macro_precision": 0.7546655657066522,
+    "macro_recall": 0.8499206623625923,
+    "macro_f1": 0.7819921681236961
+  },
+  "active_v1_on_same_test": {
+    "accuracy": 0.6401879137305146,
+    "balanced_accuracy": 0.25,
+    "macro_recall": 0.25,
+    "prediction_behavior": "all rows predicted BENIGN"
+  },
+  "limitations": [
+    "This is a grouped holdout from the candidate's development source, not an independent external evaluation.",
+    "DoS is a proxy for DDOS and does not establish distributed denial-of-service ground truth.",
+    "Backdoor is a proxy for BOT_OR_C2_LIKE and does not establish bot or C2 beaconing ground truth.",
+    "BOT_OR_C2_LIKE precision remains too low for candidate promotion.",
+    "CICIDS2017 regression data was unavailable in the disposable runtime.",
+    "CIC-UNSW-NB15 cannot be reused as independent external evidence for this candidate."
+  ],
+  "promotion_decision": "OPERATOR_APPROVED_LOCAL_DEMO_ONLY"
+}

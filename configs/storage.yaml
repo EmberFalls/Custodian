@@ -1,4 +1,7 @@
 enabled: true
+backend: sqlite
 database_path: runtime/custodian.sqlite3
+postgres_dsn: null
+report_root: runtime/reports
 retention_days: 30
 max_database_bytes: 1073741824

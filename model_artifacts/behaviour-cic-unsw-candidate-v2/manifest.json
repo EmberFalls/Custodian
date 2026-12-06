@@ -1,0 +1,160 @@
+{
+  "artifact_format": "custodian.xgboost_package.v1",
+  "model_version": "behaviour-cic-unsw-candidate-v2",
+  "family": "behaviour",
+  "schema_version": "behaviour.v1",
+  "decision_policy": {
+    "strategy": "argmax"
+  },
+  "parameters": {
+    "objective": "multi:softprob",
+    "num_class": 4,
+    "n_estimators": 450,
+    "max_depth": 5,
+    "learning_rate": 0.05,
+    "subsample": 0.85,
+    "colsample_bytree": 0.9,
+    "min_child_weight": 2,
+    "reg_lambda": 3.0,
+    "reg_alpha": 0.1,
+    "tree_method": "hist",
+    "random_state": 20260908,
+    "n_jobs": 2,
+    "eval_metric": "mlogloss"
+  },
+  "training_seconds": 11.176741350000157,
+  "library_versions": {
+    "scikit-learn": "1.7.2",
+    "xgboost": "3.0.2",
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "joblib": "1.5.3"
+  },
+  "dataset": {
+    "dataset": "CIC-UNSW-NB15",
+    "official_page": "https://www.unb.ca/cic/datasets/cic-unsw-nb15.html",
+    "mirror": "https://huggingface.co/datasets/bencorn/CIC-UNSW-NB15",
+    "mirror_revision": "8b5e371bf1cfb32683a958f62acacc6be19b5c58",
+    "source_to_class": {
+      "Benign": "BENIGN",
+      "DoS": "DDOS",
+      "Reconnaissance": "RECON",
+      "Backdoor": "BOT_OR_C2_LIKE"
+    },
+    "prepared_class_counts": {
+      "BENIGN": 30000,
+      "RECON": 12009,
+      "DDOS": 4390,
+      "BOT_OR_C2_LIKE": 452
+    },
+    "split_counts": {
+      "train": {
+        "rows": 32792,
+        "groups": 28466,
+        "classes": {
+          "BENIGN": 21000,
+          "RECON": 8394,
+          "DDOS": 3084,
+          "BOT_OR_C2_LIKE": 314
+        }
+      },
+      "validation": {
+        "rows": 4697,
+        "groups": 4067,
+        "classes": {
+          "BENIGN": 3001,
+          "RECON": 1219,
+          "DDOS": 429,
+          "BOT_OR_C2_LIKE": 48
+        }
+      },
+      "calibration": {
+        "rows": 4679,
+        "groups": 4067,
+        "classes": {
+          "BENIGN": 3001,
+          "RECON": 1194,
+          "DDOS": 437,
+          "BOT_OR_C2_LIKE": 47
+        }
+      },
+      "test": {
+        "rows": 4683,
+        "groups": 4068,
+        "classes": {
+          "BENIGN": 2998,
+          "RECON": 1202,
+          "DDOS": 440,
+          "BOT_OR_C2_LIKE": 43
+        }
+      }
+    },
+    "split_seed": 20260908,
+    "grouping_by": "Flow ID",
+    "limitations": [
+      "DoS is a proxy for DDOS and is not equivalent to distributed denial of service.",
+      "Backdoor is a proxy for BOT_OR_C2_LIKE and is not verified bot or C2 beaconing.",
+      "The mirror contains repeated source material; exact selected-feature duplicates were removed.",
+      "This source is development data and cannot be reused as independent external evidence for v2.",
+      "A CICIDS2017 regression set was unavailable in this disposable runtime."
+    ]
+  },
+  "split_strategy": {
+    "method": "Class-stratified disjoint Flow ID groups",
+    "roles": {
+      "train": {
+        "rows": 32792,
+        "groups": 28466,
+        "classes": {
+          "BENIGN": 21000,
+          "RECON": 8394,
+          "DDOS": 3084,
+          "BOT_OR_C2_LIKE": 314
+        }
+      },
+      "validation": {
+        "rows": 4697,
+        "groups": 4067,
+        "classes": {
+          "BENIGN": 3001,
+          "RECON": 1219,
+          "DDOS": 429,
+          "BOT_OR_C2_LIKE": 48
+        }
+      },
+      "calibration": {
+        "rows": 4679,
+        "groups": 4067,
+        "classes": {
+          "BENIGN": 3001,
+          "RECON": 1194,
+          "DDOS": 437,
+          "BOT_OR_C2_LIKE": 47
+        }
+      },
+      "test": {
+        "rows": 4683,
+        "groups": 4068,
+        "classes": {
+          "BENIGN": 2998,
+          "RECON": 1202,
+          "DDOS": 440,
+          "BOT_OR_C2_LIKE": 43
+        }
+      }
+    },
+    "group_overlap": false,
+    "leakage_free": false
+  },
+  "calibration": "Balanced held-out one-vs-rest sigmoid calibration.",
+  "artifact_sha256": {
+    "model.json": "58898f7ba19fbad7856cdbdc2af64a3278eed7f0f7c923238222e264684bda18",
+    "calibrator.joblib": "00f846999a747f777397ce6425e0d6542d387cd9e780c26573e81dab98cb4f7d",
+    "feature_schema.json": "2c65194029c22ba6873bc04fa104cabcee70ade4ea75a9ca2ce2b5e43ca4c819",
+    "class_mapping.json": "eb2b34b8f30e5f51a82405f744f79088aeaa9f3f99109ae0188e4bb111d70dcd",
+    "thresholds.json": "c50b72ca77657f81e0f03f15eae4149ef3ca0cefb32aed98a05c2e6eca13369a",
+    "metrics.json": "102c154e4a0b0ba2ee51a7f549b365dc33a9d740f96dc868e7b1c0366de966b9"
+  },
+  "allowed_use": "operator-approved local passive MVP demonstration; not production",
+  "production_approved": false
+}

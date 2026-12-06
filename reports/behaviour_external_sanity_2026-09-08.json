@@ -1,0 +1,161 @@
+{
+  "evaluation": "Behaviour external cross-dataset proxy sanity check",
+  "date": "2026-09-08",
+  "model_artifact": "model_artifacts/behaviour-colab-v1",
+  "model_version": "behaviour_candidate",
+  "model_decision_policy": {
+    "strategy": "argmax"
+  },
+  "dataset": {
+    "name": "CIC-UNSW-NB15 (Hugging Face mirror of official CIC dataset)",
+    "official_page": "https://www.unb.ca/cic/datasets/cic-unsw-nb15.html",
+    "mirror": "https://huggingface.co/datasets/bencorn/CIC-UNSW-NB15",
+    "mirror_revision": "8b5e371bf1cfb32683a958f62acacc6be19b5c58",
+    "cached_shards": [
+      "0006.parquet",
+      "0000.parquet",
+      "0001.parquet",
+      "0002.parquet",
+      "0003.parquet",
+      "0004.parquet",
+      "0005.parquet"
+    ],
+    "download_location": "ephemeral hosted Colab runtime"
+  },
+  "label_mapping": {
+    "Benign": "BENIGN",
+    "DoS": "DDOS",
+    "Reconnaissance": "RECON",
+    "Backdoor": "BOT_OR_C2_LIKE"
+  },
+  "mapping_caveats": [
+    "DoS is a proxy for DDOS and is not equivalent to distributed denial of service.",
+    "Backdoor is a proxy for BOT_OR_C2_LIKE and is not verified bot or C2 beaconing traffic.",
+    "Reconnaissance and Benign are direct semantic mappings but come from a different capture and CICFlowMeter release.",
+    "This is a cross-dataset robustness signal, not production acceptance or exact class equivalence."
+  ],
+  "feature_definition": "cicids2017-payload-flow-v1",
+  "versions": {
+    "python": "3.13.15",
+    "scikit_learn": "1.7.2",
+    "xgboost": "3.0.2",
+    "duckdb": "1.3.2"
+  },
+  "retrieved_source_counts": {
+    "DoS": 3940,
+    "Reconnaissance": 2951,
+    "Benign": 2941,
+    "Backdoor": 452
+  },
+  "prediction_collapse_diagnostic": {
+    "raw_prediction_counts": {
+      "BENIGN": 10166,
+      "RECON": 118
+    },
+    "calibrated_prediction_counts": {
+      "BENIGN": 10284
+    },
+    "raw_mean_probabilities": {
+      "BENIGN": 0.9754030704498291,
+      "DDOS": 0.000060834543546661735,
+      "RECON": 0.022739021107554436,
+      "BOT_OR_C2_LIKE": 0.0018227166729047894
+    },
+    "calibrated_mean_probabilities": {
+      "BENIGN": 0.9968172577148686,
+      "DDOS": 0.00004292623554723012,
+      "RECON": 0.002992381218564131,
+      "BOT_OR_C2_LIKE": 0.00014743483103328518
+    }
+  },
+  "balanced_400_per_class": {
+    "rows": 1600,
+    "accuracy": 0.25,
+    "balanced_accuracy": 0.25,
+    "macro_precision": 0.0625,
+    "macro_recall": 0.25,
+    "macro_f1": 0.1,
+    "weighted_f1": 0.1,
+    "confusion_matrix": [
+      [400, 0, 0, 0],
+      [400, 0, 0, 0],
+      [400, 0, 0, 0],
+      [400, 0, 0, 0]
+    ],
+    "per_class": {
+      "BENIGN": {
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4,
+        "support": 400,
+        "false_positive_rate": 1.0
+      },
+      "DDOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 400,
+        "false_positive_rate": 0.0
+      },
+      "RECON": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 400,
+        "false_positive_rate": 0.0
+      },
+      "BOT_OR_C2_LIKE": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 400,
+        "false_positive_rate": 0.0
+      }
+    }
+  },
+  "expanded_available_sample": {
+    "rows": 10284,
+    "accuracy": 0.2859782185919876,
+    "balanced_accuracy": 0.25,
+    "macro_precision": 0.0714945546479969,
+    "macro_recall": 0.25,
+    "macro_f1": 0.11119092627599243,
+    "weighted_f1": 0.12719273208000534,
+    "confusion_matrix": [
+      [2941, 0, 0, 0],
+      [3940, 0, 0, 0],
+      [2951, 0, 0, 0],
+      [452, 0, 0, 0]
+    ],
+    "per_class": {
+      "BENIGN": {
+        "precision": 0.2859782185919876,
+        "recall": 1.0,
+        "f1": 0.44476370510396973,
+        "support": 2941,
+        "false_positive_rate": 1.0
+      },
+      "DDOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3940,
+        "false_positive_rate": 0.0
+      },
+      "RECON": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2951,
+        "false_positive_rate": 0.0
+      },
+      "BOT_OR_C2_LIKE": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 452,
+        "false_positive_rate": 0.0
+      }
+    }
+  }
+}

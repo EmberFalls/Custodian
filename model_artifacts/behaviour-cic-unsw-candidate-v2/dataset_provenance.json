@@ -1,0 +1,69 @@
+{
+  "dataset": "CIC-UNSW-NB15",
+  "official_page": "https://www.unb.ca/cic/datasets/cic-unsw-nb15.html",
+  "mirror": "https://huggingface.co/datasets/bencorn/CIC-UNSW-NB15",
+  "mirror_revision": "8b5e371bf1cfb32683a958f62acacc6be19b5c58",
+  "source_to_class": {
+    "Benign": "BENIGN",
+    "DoS": "DDOS",
+    "Reconnaissance": "RECON",
+    "Backdoor": "BOT_OR_C2_LIKE"
+  },
+  "prepared_class_counts": {
+    "BENIGN": 30000,
+    "RECON": 12009,
+    "DDOS": 4390,
+    "BOT_OR_C2_LIKE": 452
+  },
+  "split_counts": {
+    "train": {
+      "rows": 32792,
+      "groups": 28466,
+      "classes": {
+        "BENIGN": 21000,
+        "RECON": 8394,
+        "DDOS": 3084,
+        "BOT_OR_C2_LIKE": 314
+      }
+    },
+    "validation": {
+      "rows": 4697,
+      "groups": 4067,
+      "classes": {
+        "BENIGN": 3001,
+        "RECON": 1219,
+        "DDOS": 429,
+        "BOT_OR_C2_LIKE": 48
+      }
+    },
+    "calibration": {
+      "rows": 4679,
+      "groups": 4067,
+      "classes": {
+        "BENIGN": 3001,
+        "RECON": 1194,
+        "DDOS": 437,
+        "BOT_OR_C2_LIKE": 47
+      }
+    },
+    "test": {
+      "rows": 4683,
+      "groups": 4068,
+      "classes": {
+        "BENIGN": 2998,
+        "RECON": 1202,
+        "DDOS": 440,
+        "BOT_OR_C2_LIKE": 43
+      }
+    }
+  },
+  "split_seed": 20260908,
+  "grouping_by": "Flow ID",
+  "limitations": [
+    "DoS is a proxy for DDOS and is not equivalent to distributed denial of service.",
+    "Backdoor is a proxy for BOT_OR_C2_LIKE and is not verified bot or C2 beaconing.",
+    "The mirror contains repeated source material; exact selected-feature duplicates were removed.",
+    "This source is development data and cannot be reused as independent external evidence for v2.",
+    "A CICIDS2017 regression set was unavailable in this disposable runtime."
+  ]
+}

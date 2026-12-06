@@ -1,0 +1,318 @@
+{
+  "scope": "CIC-UNSW-NB15 grouped holdout with proxy labels; not independent external evaluation.",
+  "validation_raw": {
+    "accuracy": 0.9271875665318289,
+    "balanced_accuracy": 0.8262802246941497,
+    "macro_precision": 0.7512745624945255,
+    "macro_recall": 0.8262802246941497,
+    "macro_f1": 0.7740909127471505,
+    "confusion_matrix": [
+      [
+        2843,
+        40,
+        107,
+        11
+      ],
+      [
+        1,
+        329,
+        86,
+        13
+      ],
+      [
+        3,
+        23,
+        1152,
+        41
+      ],
+      [
+        0,
+        1,
+        16,
+        31
+      ]
+    ],
+    "per_class": {
+      "BENIGN": {
+        "precision": 0.9985950122936424,
+        "recall": 0.947350883038987,
+        "f1": 0.9722982216142271,
+        "support": 3001,
+        "false_positive_rate": 0.0023584905660377358
+      },
+      "DDOS": {
+        "precision": 0.8371501272264631,
+        "recall": 0.7668997668997669,
+        "f1": 0.8004866180048662,
+        "support": 429,
+        "false_positive_rate": 0.01499531396438613
+      },
+      "RECON": {
+        "precision": 0.8464364437913299,
+        "recall": 0.9450369155045119,
+        "f1": 0.8930232558139535,
+        "support": 1219,
+        "false_positive_rate": 0.06009200690051754
+      },
+      "BOT_OR_C2_LIKE": {
+        "precision": 0.3229166666666667,
+        "recall": 0.6458333333333334,
+        "f1": 0.4305555555555556,
+        "support": 48,
+        "false_positive_rate": 0.01398150139815014
+      }
+    }
+  },
+  "validation_calibrated": {
+    "accuracy": 0.9133489461358314,
+    "balanced_accuracy": 0.8084648644523545,
+    "macro_precision": 0.7263086802671095,
+    "macro_recall": 0.8084648644523545,
+    "macro_f1": 0.7257018353579372,
+    "confusion_matrix": [
+      [
+        2893,
+        25,
+        62,
+        21
+      ],
+      [
+        10,
+        320,
+        68,
+        31
+      ],
+      [
+        36,
+        14,
+        1045,
+        124
+      ],
+      [
+        0,
+        1,
+        15,
+        32
+      ]
+    ],
+    "per_class": {
+      "BENIGN": {
+        "precision": 0.9843484178291936,
+        "recall": 0.9640119960013329,
+        "f1": 0.9740740740740741,
+        "support": 3001,
+        "false_positive_rate": 0.027122641509433963
+      },
+      "DDOS": {
+        "precision": 0.8888888888888888,
+        "recall": 0.745920745920746,
+        "f1": 0.8111533586818758,
+        "support": 429,
+        "false_positive_rate": 0.00937207122774133
+      },
+      "RECON": {
+        "precision": 0.8781512605042017,
+        "recall": 0.8572600492206727,
+        "f1": 0.867579908675799,
+        "support": 1219,
+        "false_positive_rate": 0.04169062679700978
+      },
+      "BOT_OR_C2_LIKE": {
+        "precision": 0.15384615384615385,
+        "recall": 0.6666666666666666,
+        "f1": 0.25,
+        "support": 48,
+        "false_positive_rate": 0.03785760378576038
+      }
+    }
+  },
+  "final_test_raw": {
+    "accuracy": 0.931454196028187,
+    "balanced_accuracy": 0.8499206623625923,
+    "macro_precision": 0.7546655657066522,
+    "macro_recall": 0.8499206623625923,
+    "macro_f1": 0.7819921681236961,
+    "confusion_matrix": [
+      [
+        2874,
+        34,
+        80,
+        10
+      ],
+      [
+        3,
+        337,
+        90,
+        10
+      ],
+      [
+        3,
+        36,
+        1119,
+        44
+      ],
+      [
+        0,
+        1,
+        10,
+        32
+      ]
+    ],
+    "per_class": {
+      "BENIGN": {
+        "precision": 0.9979166666666667,
+        "recall": 0.9586390927284857,
+        "f1": 0.977883633889078,
+        "support": 2998,
+        "false_positive_rate": 0.0035608308605341245
+      },
+      "DDOS": {
+        "precision": 0.8259803921568627,
+        "recall": 0.7659090909090909,
+        "f1": 0.7948113207547169,
+        "support": 440,
+        "false_positive_rate": 0.016733443318406788
+      },
+      "RECON": {
+        "precision": 0.8614318706697459,
+        "recall": 0.9309484193011647,
+        "f1": 0.8948420631747301,
+        "support": 1202,
+        "false_positive_rate": 0.05170927894283252
+      },
+      "BOT_OR_C2_LIKE": {
+        "precision": 0.3333333333333333,
+        "recall": 0.7441860465116279,
+        "f1": 0.460431654676259,
+        "support": 43,
+        "false_positive_rate": 0.013793103448275862
+      }
+    }
+  },
+  "final_test_calibrated": {
+    "accuracy": 0.9175742045697203,
+    "balanced_accuracy": 0.8306238748275281,
+    "macro_precision": 0.7330093898134045,
+    "macro_recall": 0.8306238748275281,
+    "macro_f1": 0.7279746095490566,
+    "confusion_matrix": [
+      [
+        2922,
+        16,
+        45,
+        15
+      ],
+      [
+        11,
+        322,
+        68,
+        39
+      ],
+      [
+        34,
+        18,
+        1020,
+        130
+      ],
+      [
+        0,
+        1,
+        9,
+        33
+      ]
+    ],
+    "per_class": {
+      "BENIGN": {
+        "precision": 0.9848331648129424,
+        "recall": 0.9746497665110073,
+        "f1": 0.9797150041911148,
+        "support": 2998,
+        "false_positive_rate": 0.026706231454005934
+      },
+      "DDOS": {
+        "precision": 0.9019607843137255,
+        "recall": 0.7318181818181818,
+        "f1": 0.8080301129234629,
+        "support": 440,
+        "false_positive_rate": 0.00824888050907377
+      },
+      "RECON": {
+        "precision": 0.8931698774080561,
+        "recall": 0.848585690515807,
+        "f1": 0.8703071672354948,
+        "support": 1202,
+        "false_positive_rate": 0.03504740017236426
+      },
+      "BOT_OR_C2_LIKE": {
+        "precision": 0.15207373271889402,
+        "recall": 0.7674418604651163,
+        "f1": 0.25384615384615383,
+        "support": 43,
+        "false_positive_rate": 0.039655172413793106
+      }
+    }
+  },
+  "deployed_v1_same_test": {
+    "accuracy": 0.6401879137305146,
+    "balanced_accuracy": 0.25,
+    "macro_precision": 0.16004697843262866,
+    "macro_recall": 0.25,
+    "macro_f1": 0.19515688061450331,
+    "confusion_matrix": [
+      [
+        2998,
+        0,
+        0,
+        0
+      ],
+      [
+        440,
+        0,
+        0,
+        0
+      ],
+      [
+        1202,
+        0,
+        0,
+        0
+      ],
+      [
+        43,
+        0,
+        0,
+        0
+      ]
+    ],
+    "per_class": {
+      "BENIGN": {
+        "precision": 0.6401879137305146,
+        "recall": 1.0,
+        "f1": 0.7806275224580133,
+        "support": 2998,
+        "false_positive_rate": 1.0
+      },
+      "DDOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 440,
+        "false_positive_rate": 0.0
+      },
+      "RECON": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1202,
+        "false_positive_rate": 0.0
+      },
+      "BOT_OR_C2_LIKE": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 43,
+        "false_positive_rate": 0.0
+      }
+    }
+  }
+}

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any, Literal, TypeVar
+from urllib.parse import urlparse
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -144,9 +145,50 @@ class ModelsSettings(SettingsModel):
 
 class StorageSettings(SettingsModel):
     enabled: bool = True
-    database_path: Path
+    backend: Literal["sqlite", "postgresql"] = "sqlite"
+    database_path: Path | None = None
+    postgres_dsn: str | None = None
+    report_root: Path = Path("runtime/reports")
     retention_days: int = Field(default=30, gt=0)
     max_database_bytes: int = Field(default=1_073_741_824, gt=0)
+
+    @model_validator(mode="after")
+    def validate_backend(self) -> StorageSettings:
+        if not self.enabled:
+            return self
+        if self.backend == "sqlite" and self.database_path is None:
+            raise ValueError("SQLite storage requires database_path")
+        if self.backend == "postgresql":
+            if not self.postgres_dsn:
+                raise ValueError("PostgreSQL storage requires postgres_dsn")
+            parsed = urlparse(self.postgres_dsn)
+            if parsed.scheme not in {"postgresql", "postgres"} or parsed.hostname not in {
+                "127.0.0.1",
+                "localhost",
+                "::1",
+            }:
+                raise ValueError("controlled-pilot PostgreSQL must use a loopback-only DSN")
+        return self
+
+
+class RedisSettings(SettingsModel):
+    enabled: bool = False
+    url: str = "redis://127.0.0.1:6379/0"
+    namespace: str = Field(default="custodian:pilot", pattern=r"^[a-zA-Z0-9:_-]+$")
+    ttl_seconds: int = Field(default=900, ge=30, le=86_400)
+
+    @model_validator(mode="after")
+    def validate_loopback_url(self) -> RedisSettings:
+        if not self.enabled:
+            return self
+        parsed = urlparse(self.url)
+        if parsed.scheme not in {"redis", "rediss"} or parsed.hostname not in {
+            "127.0.0.1",
+            "localhost",
+            "::1",
+        }:
+            raise ValueError("controlled-pilot Redis must use a loopback-only URL")
+        return self
 
 
 class ConfigBundle(SettingsModel):
@@ -156,6 +198,7 @@ class ConfigBundle(SettingsModel):
     severity: SeveritySettings
     models: ModelsSettings
     storage: StorageSettings
+    redis: RedisSettings
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
@@ -180,13 +223,28 @@ def load_config_bundle(config_dir: str | Path) -> ConfigBundle:
     models_path = Path(models_override) if models_override else directory / "models.yaml"
     if models_override and not models_path.is_absolute():
         models_path = directory / models_path
+    storage_override = os.environ.get("CUSTODIAN_STORAGE_CONFIG")
+    storage_path = Path(storage_override) if storage_override else directory / "storage.yaml"
+    if storage_override and not storage_path.is_absolute():
+        storage_path = directory / storage_path
+    redis_override = os.environ.get("CUSTODIAN_REDIS_CONFIG")
+    redis_path = Path(redis_override) if redis_override else directory / "redis.yaml"
+    if redis_override and not redis_path.is_absolute():
+        redis_path = directory / redis_path
+    storage_data = _load_yaml(storage_path)
+    if os.environ.get("CUSTODIAN_POSTGRES_DSN"):
+        storage_data["postgres_dsn"] = os.environ["CUSTODIAN_POSTGRES_DSN"]
+    redis_data = _load_yaml(redis_path)
+    if os.environ.get("CUSTODIAN_REDIS_URL"):
+        redis_data["url"] = os.environ["CUSTODIAN_REDIS_URL"]
     bundle = ConfigBundle(
         defaults=_validate_file(directory / "default.yaml", DefaultSettings),
         replay=_validate_file(directory / "replay.yaml", ReplaySettings),
         evidence=_validate_file(directory / "evidence.yaml", EvidenceSettings),
         severity=_validate_file(directory / "severity.yaml", SeveritySettings),
         models=_validate_file(models_path, ModelsSettings),
-        storage=_validate_file(directory / "storage.yaml", StorageSettings),
+        storage=StorageSettings.model_validate(storage_data),
+        redis=RedisSettings.model_validate(redis_data),
     )
     root = directory.resolve().parent
 
@@ -216,7 +274,10 @@ def load_config_bundle(config_dir: str | Path) -> ConfigBundle:
             ),
             "models": bundle.models.model_copy(update={"models": entries}),
             "storage": bundle.storage.model_copy(
-                update={"database_path": resolved(bundle.storage.database_path)}
+                update={
+                    "database_path": resolved(bundle.storage.database_path),
+                    "report_root": resolved(bundle.storage.report_root),
+                }
             ),
         }
     )

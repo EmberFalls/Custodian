@@ -1,0 +1,102 @@
+{
+  "evaluation": "custodian.lightweight_dns_external_sanity.v1",
+  "evaluated_at": "2026-09-08",
+  "repository_commit": "0350519810f41212b5e9a381b66580bef88d7a6b",
+  "dns_tunnelling": {
+    "attack_source": "Korving-F dns-tunnel-dataset / dns2tcp C2 Bind9 query log",
+    "benign_source": "harpomaxx/dga-detection rows labelled normal",
+    "unique_tunnel_queries": 104,
+    "deployed_runtime_policy": {
+      "strategy": "argmax"
+    },
+    "deployed_runtime_metrics": {
+      "rows": 20104,
+      "negative_rows": 20000,
+      "positive_rows": 104,
+      "accuracy": 0.9961699164345403,
+      "balanced_accuracy": 0.639373076923077,
+      "precision": 0.9354838709677419,
+      "recall": 0.27884615384615385,
+      "f1": 0.42962962962962964,
+      "false_positive_rate": 0.0001,
+      "false_negative_rate": 0.7211538461538461,
+      "specificity": 0.9999,
+      "matthews_correlation": 0.5096283296708384,
+      "average_precision": 0.29165546429124845,
+      "roc_auc": 0.8017177884615385,
+      "confusion_matrix": [[19998, 2], [75, 29]]
+    },
+    "training_selected_threshold": 0.8039048173317539,
+    "training_threshold_metrics": {
+      "rows": 20104,
+      "negative_rows": 20000,
+      "positive_rows": 104,
+      "accuracy": 0.9961201750895344,
+      "balanced_accuracy": 0.6345653846153846,
+      "precision": 0.9333333333333333,
+      "recall": 0.2692307692307692,
+      "f1": 0.417910447761194,
+      "false_positive_rate": 0.0001,
+      "false_negative_rate": 0.7307692307692307,
+      "specificity": 0.9999,
+      "matthews_correlation": 0.5001697622359305,
+      "average_precision": 0.29165546429124845,
+      "roc_auc": 0.8017177884615385,
+      "confusion_matrix": [[19998, 2], [76, 28]]
+    }
+  },
+  "dns_dga": {
+    "source": "harpomaxx/dga-detection",
+    "source_revision": "26ab213089edd0fc30f5418bfce4188e454360dd",
+    "label_rule": "label containing 'normal' => BENIGN; every other family label => DGA",
+    "deployed_runtime_policy": {
+      "negative_class": "BENIGN",
+      "positive_class": "DGA",
+      "strategy": "positive_threshold"
+    },
+    "deployed_threshold": 0.5739183019306983,
+    "metrics": {
+      "rows": 40000,
+      "negative_rows": 20000,
+      "positive_rows": 20000,
+      "accuracy": 0.959325,
+      "balanced_accuracy": 0.959325,
+      "precision": 0.9259516854453563,
+      "recall": 0.9985,
+      "f1": 0.9608583732287632,
+      "false_positive_rate": 0.07985,
+      "false_negative_rate": 0.0015,
+      "specificity": 0.92015,
+      "matthews_correlation": 0.9214827173539293,
+      "average_precision": 0.9993205214335797,
+      "roc_auc": 0.9993282200000001,
+      "confusion_matrix": [[18403, 1597], [30, 19970]]
+    }
+  },
+  "downloads": {
+    "dga": {
+      "url": "https://huggingface.co/datasets/harpomaxx/dga-detection/resolve/26ab213089edd0fc30f5418bfce4188e454360dd/argencon.csv.gz?download=true",
+      "bytes": 34136705,
+      "sha256": "0ad50a8e14ed3c734d70e4bfc61110a16446cc2aea6daa5f340ef89a18305972"
+    },
+    "tunnel": {
+      "url": "https://raw.githubusercontent.com/Korving-F/dns-tunnel-dataset/master/dns_tunnel_c2/55db4c68c292a14ff92dd9f5fb712b01/55db4c68c292a14ff92dd9f5fb712b01_full_dataset.tar.gz",
+      "bytes": 29465,
+      "sha256": "02b6b644d561db9754bcf4d5804a83ff6bd9abec3c5085ab65d8f69111bd3a04"
+    }
+  },
+  "safety": {
+    "hosted_colab": true,
+    "google_drive_mounted": false,
+    "domain_resolution_performed": false,
+    "traffic_replay_performed": false,
+    "payload_execution_performed": false,
+    "data_downloaded_to_local_laptop": false
+  },
+  "limitations": [
+    "This is a lightweight source-level sanity check, not production certification.",
+    "Exact row independence from all historical source corpora cannot be proven.",
+    "The DNS-tunnel score combines one small attack scenario with benign domains from a separate corpus.",
+    "Accuracy on the naturally imbalanced tunnel composite is less informative than recall, false-positive rate, and balanced accuracy."
+  ]
+}

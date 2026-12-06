@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "BENIGN",
+    "DDOS",
+    "RECON",
+    "BOT_OR_C2_LIKE"
+  ],
+  "source_to_class": {
+    "Benign": "BENIGN",
+    "DoS": "DDOS",
+    "Reconnaissance": "RECON",
+    "Backdoor": "BOT_OR_C2_LIKE"
+  }
+}

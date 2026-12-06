@@ -14,7 +14,7 @@ export function ReplayControl({
   onComplete: () => Promise<void>;
 }) {
   const [capture, setCapture] = useState("");
-  const [mode, setMode] = useState("fast");
+  const [mode, setMode] = useState("paced");
   const [speed, setSpeed] = useState(2);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);

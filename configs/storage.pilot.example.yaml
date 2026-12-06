@@ -1,0 +1,9 @@
+# Copy to configs/storage.local.yaml. It is ignored by Git.
+# Keep credentials in CUSTODIAN_POSTGRES_DSN, not in this file.
+enabled: true
+backend: postgresql
+database_path: null
+postgres_dsn: null
+report_root: runtime/reports
+retention_days: 30
+max_database_bytes: 1073741824

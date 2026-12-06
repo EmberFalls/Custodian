@@ -19,7 +19,7 @@ Custodian currently provides a complete passive-PCAP MVP with four hash-verified
 
 All four packages are enabled by the repository-safe local demonstration configuration in `configs/models.demo.yaml`. They are real trained estimators—not frontend rules—but they remain **MVP candidates**, not production-certified security controls.
 
-The latest external checks show mixed generalisation. In particular, the Behaviour model collapsed to benign predictions on CIC-UNSW-NB15. See [External model validation](docs/EXTERNAL_MODEL_VALIDATION.md) before making accuracy or coverage claims.
+The latest external checks show mixed generalisation. The archived Behaviour v1 model collapsed to benign predictions on CIC-UNSW-NB15; the active v2 demo candidate was retrained on that source and therefore still requires evaluation on a new independent dataset. See [External model validation](docs/EXTERNAL_MODEL_VALIDATION.md) before making accuracy or coverage claims.
 
 ## What Custodian demonstrates
 
@@ -34,7 +34,7 @@ The latest external checks show mixed generalisation. In particular, the Behavio
 - Explicit capability checks, evidence sufficiency and unknown/insufficient-evidence handling.
 - Severity scoring, alert deduplication and acknowledge/close lifecycle.
 - Replay start, pause, resume, stop, reset, speed control and forward/backward seeking.
-- Local SQLite persistence, bounded retention and JSON/CSV exports.
+- Local SQLite persistence by default, with an optional loopback-only PostgreSQL + Redis controlled-pilot layer, bounded retention and JSON/CSV exports.
 - REST and WebSocket APIs with interactive OpenAPI documentation.
 - A responsive React dashboard for monitoring, investigation, traffic, detector readiness and measured performance.
 
@@ -58,8 +58,10 @@ flowchart LR
     H4 --> I
     I --> J[Evidence gate and fusion]
     J --> K[Severity and deduplication]
-    K --> L[(SQLite and event stream)]
+    K --> L[(SQLite by default / PostgreSQL pilot)]
     L --> M[FastAPI REST/WebSocket API]
+    K -. optional live state .-> R[Redis cache]
+    R -. accelerates .-> M
     M --> N[React analyst dashboard]
 ```
 
@@ -110,7 +112,7 @@ Active flows, temporal events, retained alerts, database size and capture size a
 | Packet parsing | `dpkt` | Passive capture decoding |
 | Data/feature work | NumPy, pandas, PyArrow | Vectorised preparation and feature conversion |
 | ML | scikit-learn, XGBoost, joblib | Training, calibration, serialization and inference |
-| Persistence | SQLite | Local users, alerts, events, flows and checkpoints |
+| Persistence | SQLite; optional PostgreSQL + Redis pilot | Durable local records; optional loopback-only pilot storage and live cache |
 | Authentication | Argon2id + JWT | Local MVP accounts and session tokens |
 | Runtime telemetry | psutil + internal metrics | CPU, memory, throughput and latency measurement |
 | Frontend | React + TypeScript | Analyst-facing application |
@@ -151,7 +153,7 @@ Custodian/
 │   ├── parsing/              Packet, DNS and TLS/QUIC metadata parsing
 │   ├── runtime/              End-to-end engine and benchmarking
 │   ├── state/                Bounded temporal windows
-│   ├── storage/              SQLite repository
+│   ├── storage/              SQLite default, PostgreSQL pilot and Redis live cache
 │   └── telemetry/            Runtime metrics
 ├── tests/                    Unit and integration coverage
 ├── tools/                    Safe sample/mock capture generators
@@ -198,8 +200,14 @@ python3 -m venv .venv
 
 Dependency installation requires temporary internet access. Dataset processing and model training are separate workflows and should remain isolated.
 
-### 3. Install frontend dependencies
+### Optional controlled-pilot data layer
 
+The default demo remains SQLite-only. A loopback-only PostgreSQL database and Redis live cache
+can be enabled without changing the login or enabling live capture. Follow
+[the controlled-pilot data-layer guide](docs/CONTROLLED_PILOT_DATA_LAYER.md); both services bind
+only to `127.0.0.1` and Custodian falls back safely if Redis is unavailable.
+
+### 3. Install frontend dependencies
 ```powershell
 Set-Location frontend
 npm ci
@@ -327,7 +335,7 @@ Authentication is a localhost MVP boundary. Demo users, the default development 
 
 | Detector | Estimator | Training data | Important claim boundary |
 |---|---|---|---|
-| Behaviour | XGBoost, 300 trees, depth 5, learning rate 0.08 | CICIDS2017 Friday Morning Bot, Friday PortScan and Friday DDoS flow CSVs | Four mapped flow classes; internal split is not host/session leakage-free |
+| Behaviour v2 | XGBoost, 450 trees, depth 5, learning rate 0.05 | CIC-UNSW-NB15 grouped flows | DoS and Backdoor are proxy mappings; independent v2 evaluation remains pending |
 | DNS tunnelling | HistGradientBoosting | BCCC-CIC-Bell-DNS-2024 plus DNS Threats Dataset v1 | Lexical/query behaviour represented by the selected sources |
 | DNS DGA | HistGradientBoosting, 300 iterations, 31 leaves, learning rate 0.05 | DRIFT26DSN `raw_including_TLD` | Binary DGA detection; family holdout remains difficult |
 | TLS/QUIC | HistGradientBoosting | BCCC-CIRA-CIC-DoHBrw-2020 | DoH-tunnelling metadata candidate—not universal malicious TLS/QUIC detection |
@@ -341,7 +349,7 @@ Each artifact directory contains the estimator, calibrator, feature schema, clas
 | DNS DGA | Harpomaxx DGA detection, balanced 40,000 rows | 95.93% | 99.85% | 7.99% | Strong DGA recall; benign calibration needs work |
 | DNS tunnelling | Korving DNS2TCP queries + external benign sample | 99.62%¹ | 27.88% | 0.01% | Precise alerts but poor coverage of this external tunnel |
 | TLS/QUIC | USTC-TFC2016 capture-labelled flows, balanced 20,000 rows | 72.12% | 74.88% | 30.64% | Moderate transfer with weak specificity and imperfect label semantics |
-| Behaviour | CIC-UNSW-NB15 proxy mapping, balanced 1,600 rows | 25.00% | 25.00% macro | 100% benign-class FPR | Severe domain shift; all deployed predictions were benign |
+| Behaviour v1 (archived) | CIC-UNSW-NB15 proxy mapping, balanced 1,600 rows | 25.00% | 25.00% macro | 100% benign-class FPR | Severe domain shift that prompted v2 retraining |
 
 ¹ The DNS-tunnelling sample is extremely imbalanced; balanced accuracy was 63.94%, so headline accuracy is not the useful measure.
 
@@ -453,7 +461,7 @@ Do not bind the MVP API or Vite server to `0.0.0.0` on an untrusted network. Do 
 ## Known limitations
 
 - Passive live-interface capture is not activated; the current input is authorized capture-file replay.
-- Behaviour external testing currently shows severe cross-dataset failure.
+- Behaviour v2 has encouraging grouped holdout results but no independent external evaluation, and Bot/C2-like precision remains low.
 - DNS tunnelling has low recall on the small independent DNS2TCP scenario.
 - DNS DGA has a non-trivial external false-positive rate.
 - TLS/QUIC external transfer has a high false-positive rate and imperfect capture-level labels.
@@ -463,7 +471,7 @@ Do not bind the MVP API or Vite server to `0.0.0.0` on an untrusted network. Do 
 - Zeek, NetFlow/IPFIX and sFlow adapters are declared but unavailable.
 - There is no active scanning, blocking, mitigation, packet injection or payload decryption.
 
-The next ML priority is fixing Behaviour feature/domain shift using source-diverse, label-compatible training data and a genuinely source-disjoint evaluation. Threshold adjustment alone will not correct its external collapse.
+The next Behaviour priority is an independent, label-compatible external evaluation plus improvement of Bot/C2-like precision. CIC-UNSW-NB15 cannot be reused as external evidence because it is now v2 development data.
 
 ## Troubleshooting
 

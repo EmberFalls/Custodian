@@ -1,0 +1,5 @@
+# Disabled by default. The controlled-pilot cache is limited to loopback Redis.
+enabled: false
+url: redis://127.0.0.1:6379/0
+namespace: custodian:pilot
+ttl_seconds: 900

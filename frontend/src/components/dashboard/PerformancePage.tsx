@@ -1,18 +1,15 @@
 import { formatBytes, formatDecimal, formatNumber } from "../../runtime";
 import type { useRuntimeTelemetry } from "../../hooks/useRuntimeTelemetry";
-import { KeyValue, MetricCard, Timeline } from "../Visuals";
+import type { RuntimeMetrics } from "../../types";
+import { KeyValue, MetricCard, Sparkline } from "../Visuals";
 
-const stages = [
-  "parse",
-  "flow",
-  "state",
-  "features",
-  "inference",
-  "inference_batch",
-  "evidence",
-  "alert",
-  "total_pipeline",
-];
+const latencyStages = [
+  ["parse", "Parsing"],
+  ["flow", "Flow update"],
+  ["features", "Features"],
+  ["inference", "Inference"],
+  ["evidence", "Evidence"],
+] as const;
 
 interface PerformancePageProps {
   runtime: ReturnType<typeof useRuntimeTelemetry>;
@@ -73,14 +70,33 @@ export function PerformancePage({ runtime }: PerformancePageProps) {
         />
       </section>
 
-      {/* Throughput chart + resources */}
-      <section className="dash-perf-grid">
-        <Timeline
-          history={runtime.history}
-          metric="mbps"
-          onMetricChange={() => undefined}
-          alerts={runtime.alerts}
+      {/* Resource and throughput histories: these values come directly from telemetry samples. */}
+      <section className="dash-performance-charts" aria-label="Performance telemetry charts">
+        <PerformanceTrend
+          label="Throughput"
+          value={`${formatDecimal(processing?.mbps ?? 0)} Mbps`}
+          detail="Processing throughput per backend telemetry sample"
+          values={runtime.history.map((point) => point.mbps)}
+          tone="cyan"
         />
+        <PerformanceTrend
+          label="CPU"
+          value={`${formatDecimal(metrics?.cpu_percent ?? 0)}%`}
+          detail="Custodian process CPU sampled by the local runtime"
+          values={runtime.history.map((point) => point.cpuPercent)}
+          tone="amber"
+        />
+        <PerformanceTrend
+          label="Memory"
+          value={formatBytes(metrics?.memory_bytes ?? 0)}
+          detail="Custodian process memory sampled by the local runtime"
+          values={runtime.history.map((point) => point.memoryBytes)}
+          tone="violet"
+        />
+      </section>
+
+      <section className="dash-perf-grid">
+        <PipelineLatencyBreakdown latency={metrics?.latency_ms} />
         <section className="panel dash-resource-panel">
           <div className="eyebrow">LOCAL PROCESS RESOURCES</div>
           <h2>Measured replay</h2>
@@ -109,41 +125,57 @@ export function PerformancePage({ runtime }: PerformancePageProps) {
         </section>
       </section>
 
-      {/* Latency breakdown */}
-      <section className="panel">
-        <div className="panel__heading">
-          <div>
-            <div className="eyebrow">STAGE TIMING BREAKDOWN</div>
-            <h2>Pipeline stage latencies</h2>
-          </div>
-          <span className="muted font-mono">Microsecond precision</span>
-        </div>
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Stage</th>
-                <th>P50 (Median)</th>
-                <th>P95 (95th %)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stages.map((stage) => {
-                const row = metrics?.latency_ms[stage];
-                return (
-                  <tr key={stage}>
-                    <td className="font-mono">
-                      <strong>{stage.replaceAll("_", " ")}</strong>
-                    </td>
-                    <td className="font-mono">{row ? `${formatDecimal(row.p50, 3)} ms` : "—"}</td>
-                    <td className="font-mono">{row ? `${formatDecimal(row.p95, 3)} ms` : "—"}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </div>
+  );
+}
+
+function PerformanceTrend({
+  label,
+  value,
+  detail,
+  values,
+  tone,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  values: number[];
+  tone: "cyan" | "violet" | "amber";
+}) {
+  return (
+    <section className="panel dash-performance-trend">
+      <div className="eyebrow">{label}</div>
+      <strong className="dash-performance-trend__value">{value}</strong>
+      <Sparkline values={values} label={`${label} across backend telemetry samples`} tone={tone} />
+      <p>{detail}</p>
+    </section>
+  );
+}
+
+function PipelineLatencyBreakdown({ latency }: { latency: RuntimeMetrics["latency_ms"] | undefined }) {
+  const total = latency?.total_pipeline;
+  return (
+    <section className="panel dash-latency-breakdown">
+      <div className="panel__heading">
+        <div>
+          <div className="eyebrow">PIPELINE LATENCY BREAKDOWN</div>
+          <h2>Measured median stage timing</h2>
+        </div>
+        <span className="muted font-mono">P50</span>
+      </div>
+      <dl className="latency-rows">
+        {latencyStages.map(([id, label]) => (
+          <div key={id}>
+            <dt>{label}</dt>
+            <dd>{latency?.[id] ? `${formatDecimal(latency[id]?.p50 ?? 0, 2)} ms` : "—"}</dd>
+          </div>
+        ))}
+        <div className="latency-rows__total">
+          <dt>Total pipeline</dt>
+          <dd>{total ? `${formatDecimal(total.p50, 2)} ms` : "—"}</dd>
+        </div>
+      </dl>
+      <p className="panel-note">P95 pipeline latency: {total ? `${formatDecimal(total.p95, 2)} ms` : "—"}.</p>
+    </section>
   );
 }

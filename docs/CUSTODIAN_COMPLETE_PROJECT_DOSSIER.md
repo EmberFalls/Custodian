@@ -1,7 +1,7 @@
 # Custodian — Complete Project, Implementation, Data and Model Dossier
 
 **Document status:** Repository-derived implementation record  
-**Snapshot date:** 7 September 2026  
+**Snapshot date:** 8 September 2026  
 **Repository:** <https://github.com/EmberFalls/Custodian>  
 **Product name:** Custodian  
 **Application type:** Local-first, passive network-security monitoring and explainable threat-detection MVP
@@ -28,7 +28,7 @@ The current local showcase contains four trained candidate model packages:
 
 | Detector | Selected model | Classes | Local artifact | Current status |
 | --- | --- | --- | --- | --- |
-| Behaviour | XGBoost `XGBClassifier` | `BENIGN`, `DDOS`, `RECON`, `BOT_OR_C2_LIKE` | `model_artifacts/behaviour-colab-v1` | Trained and locally loadable for the MVP; internal target met; external evaluation incomplete |
+| Behaviour | XGBoost `XGBClassifier` | `BENIGN`, `DDOS`, `RECON`, `BOT_OR_C2_LIKE` | `model_artifacts/behaviour-cic-unsw-candidate-v2` | Operator-approved for the local passive MVP demo; independent evaluation remains pending |
 | DNS tunnelling | `HistGradientBoostingClassifier` | `BENIGN_DNS`, `DNS_TUNNEL` | `model_artifacts/dns-tunnelling-colab-v1` | Trained and locally loadable for the MVP; external recall target not met |
 | Encrypted session / TLS-QUIC metadata | `HistGradientBoostingClassifier` | `BENIGN_ENCRYPTED`, `MALICIOUS_ENCRYPTED_SESSION` | `model_artifacts/tls-quic-colab-v1` | Trained and locally loadable for the MVP; strong internal DoH result; external evaluation incomplete |
 | DNS DGA | `HistGradientBoostingClassifier` | `BENIGN` and `DGA` | `model_artifacts/dns-dga-drift26dsn-hgb-v1` | Trained and locally loadable for the MVP; held-out-family recall is weak; external evaluation incomplete |
@@ -253,7 +253,9 @@ Group identities remain in one role. The nominal group split is approximately 70
 
 ---
 
-## 7. Model 1 — Behaviour threat classifier
+## 7. Model 1 — Behaviour threat classifier (archived v1 training record)
+
+The detailed record below documents the original `behaviour-colab-v1` model and is retained for traceability and rollback. The active local-demo configuration now uses `behaviour-cic-unsw-candidate-v2`; its exact grouped-split training results and promotion decision are recorded in `reports/behaviour_retraining_candidate_v2_2026-09-08.json`. CIC-UNSW-NB15 was used as v2 development data, so those results are not presented as independent external validation.
 
 ### 7.1 Purpose and claim boundary
 
@@ -1018,7 +1020,7 @@ models:
     enabled: true
     trusted: true
     schema_version: behaviour.v1
-    artifact_path: model_artifacts/behaviour-colab-v1
+    artifact_path: model_artifacts/behaviour-cic-unsw-candidate-v2
   dns:
     enabled: true
     trusted: true
@@ -1145,7 +1147,8 @@ Set-Location frontend
 | Behaviour training implementation | `training/train_behaviour.py` |
 | DNS candidate implementation | `training/train_dns_candidates.py` |
 | TLS/QUIC candidate implementation | `training/train_tls_quic_candidates.py` |
-| Behaviour model record | `model_artifacts/behaviour-colab-v1` |
+| Active Behaviour model record | `model_artifacts/behaviour-cic-unsw-candidate-v2` |
+| Archived Behaviour v1 rollback record | `model_artifacts/behaviour-colab-v1` |
 | DNS-tunnelling model record | `model_artifacts/dns-tunnelling-colab-v1` |
 | TLS/QUIC model record | `model_artifacts/tls-quic-colab-v1` |
 | DNS-DGA model record | `model_artifacts/dns-dga-drift26dsn-hgb-v1` |

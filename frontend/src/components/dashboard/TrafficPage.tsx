@@ -2,28 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import { formatBytes, formatDecimal, formatEndpoint, formatNumber, formatTime } from "../../runtime";
 import type { useRuntimeTelemetry } from "../../hooks/useRuntimeTelemetry";
 import type { HostTimelinePoint } from "../../types";
-import { MetricCard, Sparkline, StatusBadge, Timeline } from "../Visuals";
-
-type TimelineMetric = "mbps" | "packets" | "flows";
+import { MetricCard, Sparkline, StatusBadge } from "../Visuals";
 
 interface TrafficPageProps {
   runtime: ReturnType<typeof useRuntimeTelemetry>;
 }
 
 export function TrafficPage({ runtime }: TrafficPageProps) {
-  const [timelineMetric, setTimelineMetric] = useState<TimelineMetric>("mbps");
   const latest = runtime.history.at(-1);
 
   return (
     <div className="dash-page">
-      {/* Traffic timeline */}
-      <Timeline
-        history={runtime.history}
-        metric={timelineMetric}
-        onMetricChange={setTimelineMetric}
-        alerts={runtime.alerts}
-      />
-
       {/* Rate stat cards — Fortexa multi-accent styled */}
       <section className="dash-traffic-stats">
         <MetricCard
@@ -51,7 +40,7 @@ export function TrafficPage({ runtime }: TrafficPageProps) {
         />
       </section>
 
-      {/* Bounded host behaviour */}
+      {/* Selected host behaviour replaces the generic duplicate throughput chart. */}
       <HostBehaviourTimeline points={runtime.hostTimeline} />
 
       {/* Flow summary table */}
@@ -160,8 +149,8 @@ function HostBehaviourTimeline({ points }: { points: HostTimelinePoint[] }) {
     <section className="panel dash-host-timeline">
       <div className="panel__heading">
         <div>
-          <div className="eyebrow">BOUNDED HOST BEHAVIOUR</div>
-          <h2>Evidence accumulation timeline</h2>
+          <div className="eyebrow">SELECTED-HOST BEHAVIOUR</div>
+          <h2>Behaviour build-up and alert markers</h2>
         </div>
         <label className="dash-host-selector">
           <span className="font-mono">HOST</span>
@@ -183,14 +172,14 @@ function HostBehaviourTimeline({ points }: { points: HostTimelinePoint[] }) {
       {measurements.length > 0 ? (
         <>
           <div className="host-chart-grid">
-            <div>
-              <span className="font-mono">Packets in window</span>
+            <div className="host-chart-lane host-chart-lane--packets">
+              <span className="font-mono">Packet count in window</span>
               <Sparkline
                 values={measurements.map((p) => p.packet_count ?? 0)}
                 label={`Packet observations for ${selectedHost}`}
               />
             </div>
-            <div>
+            <div className="host-chart-lane host-chart-lane--fanout">
               <span className="font-mono">Destination-port fan-out</span>
               <Sparkline
                 values={measurements.map((p) => p.unique_destination_ports ?? 0)}
@@ -198,7 +187,7 @@ function HostBehaviourTimeline({ points }: { points: HostTimelinePoint[] }) {
                 tone="amber"
               />
             </div>
-            <div>
+            <div className="host-chart-lane host-chart-lane--bytes">
               <span className="font-mono">Outbound bytes</span>
               <Sparkline
                 values={measurements.map((p) => p.outbound_bytes ?? 0)}
@@ -207,10 +196,10 @@ function HostBehaviourTimeline({ points }: { points: HostTimelinePoint[] }) {
               />
             </div>
           </div>
-          <div className="timeline-meta font-mono">
-            <span>{measurements.length} bounded evidence snapshots</span>
-            <span>{alerts.length} alert-fire markers</span>
-            <span>Latest window {measurements.at(-1)?.window_seconds ?? "—"} seconds</span>
+          <div className="timeline-meta font-mono host-timeline-meta">
+            <span>{measurements.length} snapshots</span>
+            <span>{alerts.length} alert markers</span>
+            <span>Latest window {measurements.at(-1)?.window_seconds ?? "—"} s</span>
           </div>
           {alerts.length > 0 ? (
             <ul className="host-alert-markers">
